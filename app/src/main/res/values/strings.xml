@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Watcherval</string>
+    <string name="notification_channel_name">Active interval timer</string>
+    <string name="label_set_1">Set 1</string>
+    <string name="label_set_2">Set 2</string>
+    <string name="label_sets">Sets</string>
+    <string name="action_start">Start</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_restart">Restart</string>
+    <string name="action_done">Done</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="status_paused">Paused</string>
+    <string name="stop_dialog_title">Stop timer?</string>
+    <string name="stop_dialog_text">Current workout progress will be reset.</string>
+    <string name="picker_minutes">Minutes</string>
+    <string name="picker_seconds">Seconds</string>
+</resources>
