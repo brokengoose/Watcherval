@@ -217,4 +217,13 @@ class IntervalTimerEngineTest {
         assertNull(completed.nextBoundaryElapsedMs)
         assertTrue(completed.isCompleted)
     }
+
+    @Test
+    fun ambientTickDelayAlignsToTenSecondBoundariesAndCapsAtTenSeconds() {
+        assertEquals(2_425L, IntervalTimerEngine.msUntilNextAmbientTick(292_400L))
+        assertEquals(10_000L, IntervalTimerEngine.msUntilNextAmbientTick(289_975L))
+        assertEquals(10_000L, IntervalTimerEngine.msUntilNextAmbientTick(290_000L))
+        assertEquals(5_025L, IntervalTimerEngine.msUntilNextAmbientTick(5_000L))
+        assertEquals(10_000L, IntervalTimerEngine.msUntilNextAmbientTick(0L))
+    }
 }

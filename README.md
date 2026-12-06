@@ -13,13 +13,13 @@ A minimal, glanceable dual-ring interval training timer built natively for **Wea
 ## Features
 
 - **Simple 3-input setup:** Configure **Set 1** (`mm:ss`, min `0:10`), **Set 2** (`mm:ss`, `0:00` or `0:10+`), and **Number of sets** (`1–99`), with 10-second steps on duration pickers and circular wrap-around (`1 ↔ 99`) plus live total workout duration in the sets picker.
-- **Dual clockwise-filling rings:**
-  - **Outer ring:** Tracks total workout progress across `(Set 1 + Set 2) × sets`.
-  - **Inner ring:** Proportionally split into two distinct colors for Set 1 and Set 2, completing one full rotation per cycle (or displaying Set 1 only when Set 2 is `0:00`).
+- **Dual countdown rings (start full, empty clockwise):**
+  - **Outer ring:** Tracks total workout time remaining across `(Set 1 + Set 2) × sets`.
+  - **Inner ring:** Proportionally split into two distinct colors for Set 1 and Set 2, starting full and draining once per cycle (or displaying Set 1 only when Set 2 is `0:00`).
 - **Minimal workout dial:** Large tabular digital countdown (`mm:ss`) with **Pause / Resume** (or **Restart** on completion) and **Stop** (with confirmation dialog).
 - **Wear OS system dynamic colors:** Uses `dynamicColorScheme` on Wear OS 6+ to match your watch face palette, with a high-contrast OLED fallback palette.
 - **Haptic & audio cues:** Single vibration + single chime on every set change, and a double vibration + double chime when all sets finish, respecting silent mode and system volume.
-- **Background & Always-On Display support:** Runs in a foreground service (`specialUse`) with a partial wake lock while active, exposes a Wear OS `OngoingActivity` watch-face indicator, and updates the Always-On Display immediately on every set transition.
+- **Background & Always-On Display support:** Runs in a foreground service (`specialUse`) with a partial wake lock while active, exposes a Wear OS `OngoingActivity` watch-face indicator, and updates the Always-On Display every 10 seconds as well as immediately on every set transition.
 - **Last-settings persistence:** Automatically remembers your last Set 1, Set 2, and Sets values with Jetpack DataStore.
 
 ## Build & Test

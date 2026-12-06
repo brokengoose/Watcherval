@@ -46,6 +46,7 @@ import com.watcherval.app.model.WorkoutConfig
 import com.watcherval.app.ui.components.IntervalRingsCanvas
 import com.watcherval.app.ui.theme.WatchervalColors
 import com.watcherval.app.ui.theme.WatchervalTheme
+import kotlinx.coroutines.delay
 
 @Composable
 fun TimerScreen(
@@ -81,6 +82,17 @@ fun TimerScreen(
         )
         if (isAmbient) {
             view.postInvalidate()
+            if (snapshot.status == TimerStatus.RUNNING) {
+                while (true) {
+                    val elapsed = snapshot.currentElapsedMs(nowElapsedRealtimeMs)
+                    val evaluated = IntervalTimerEngine.evaluate(snapshot.config, elapsed)
+                    if (evaluated.isCompleted) break
+                    val delayMs = IntervalTimerEngine.msUntilNextAmbientTick(evaluated.intervalRemainingMs)
+                    delay(delayMs)
+                    nowElapsedRealtimeMs = SystemClock.elapsedRealtime()
+                    view.postInvalidate()
+                }
+            }
         } else if (snapshot.status == TimerStatus.RUNNING) {
             while (true) {
                 withFrameMillis {

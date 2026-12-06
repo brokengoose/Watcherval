@@ -17,9 +17,9 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * Draws the two concentric clockwise-filling workout rings:
- * - Outer ring: total workout progress.
- * - Inner ring: single Set 1 + Set 2 cycle with two proportional colors.
+ * Draws the two concentric clockwise-emptying workout rings:
+ * - Outer ring: total workout time remaining.
+ * - Inner ring: single Set 1 + Set 2 cycle with two proportional colors, draining clockwise.
  */
 @Composable
 fun IntervalRingsCanvas(
@@ -54,8 +54,10 @@ fun IntervalRingsCanvas(
         val outerTopLeft = Offset(center.x - outerRadius, center.y - outerRadius)
         val outerSize = Size(outerRadius * 2f, outerRadius * 2f)
         val clampedOuter = outerProgress.coerceIn(0f, 1f)
+        val outerElapsedSweep = 360f * clampedOuter
+        val outerRemainingSweep = (360f - outerElapsedSweep).coerceAtLeast(0f)
 
-        // Outer ring track + clockwise fill
+        // Outer ring track + clockwise drain (starts full, empties clockwise from 12 o'clock)
         drawArc(
             color = outerTrackColor,
             startAngle = -90f,
@@ -65,11 +67,11 @@ fun IntervalRingsCanvas(
             size = outerSize,
             style = Stroke(width = outerStrokePx),
         )
-        if (clampedOuter > 0f) {
+        if (outerRemainingSweep > 0f) {
             drawArc(
                 color = outerColor,
-                startAngle = -90f,
-                sweepAngle = 360f * clampedOuter,
+                startAngle = -90f + outerElapsedSweep,
+                sweepAngle = outerRemainingSweep,
                 useCenter = false,
                 topLeft = outerTopLeft,
                 size = outerSize,
@@ -77,7 +79,7 @@ fun IntervalRingsCanvas(
             )
         }
 
-        // Inner ring proportional tracks + clockwise fill
+        // Inner ring proportional tracks + clockwise drain
         val innerTopLeft = Offset(center.x - innerRadius, center.y - innerRadius)
         val innerSize = Size(innerRadius * 2f, innerRadius * 2f)
         val clampedSet1Fraction = set1Fraction.coerceIn(0f, 1f)
@@ -107,26 +109,28 @@ fun IntervalRingsCanvas(
             )
         }
 
-        val cycleSweep = 360f * innerCycleProgress.coerceIn(0f, 1f)
-        val set1Fill = cycleSweep.coerceAtMost(set1Sweep)
-        val set2Fill = (cycleSweep - set1Sweep).coerceAtLeast(0f)
+        val cycleElapsedSweep = 360f * innerCycleProgress.coerceIn(0f, 1f)
+        val set1Elapsed = cycleElapsedSweep.coerceAtMost(set1Sweep)
+        val set1Remaining = (set1Sweep - set1Elapsed).coerceAtLeast(0f)
+        val set2Elapsed = (cycleElapsedSweep - set1Sweep).coerceAtLeast(0f)
+        val set2Remaining = (set2Sweep - set2Elapsed).coerceAtLeast(0f)
 
-        if (set1Fill > 0f) {
+        if (set1Remaining > 0f) {
             drawArc(
                 color = set1ActiveColor,
-                startAngle = -90f,
-                sweepAngle = set1Fill,
+                startAngle = -90f + set1Elapsed,
+                sweepAngle = set1Remaining,
                 useCenter = false,
                 topLeft = innerTopLeft,
                 size = innerSize,
                 style = Stroke(width = innerStrokePx, cap = StrokeCap.Butt),
             )
         }
-        if (set2Fill > 0f) {
+        if (set2Remaining > 0f) {
             drawArc(
                 color = set2ActiveColor,
-                startAngle = -90f + set1Sweep,
-                sweepAngle = set2Fill,
+                startAngle = -90f + set1Sweep + set2Elapsed,
+                sweepAngle = set2Remaining,
                 useCenter = false,
                 topLeft = innerTopLeft,
                 size = innerSize,

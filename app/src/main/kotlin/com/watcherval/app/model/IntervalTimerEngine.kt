@@ -159,4 +159,16 @@ object IntervalTimerEngine {
         val seconds = safeSeconds % 60
         return String.format(Locale.US, "%d:%02d", minutes, seconds)
     }
+
+    /**
+     * Delay until the next [stepMs] countdown boundary (with a small 25ms cushion to clear
+     * ceiling-second rounding), bounded to at most [stepMs] so Ambient Mode refreshes at least
+     * every 10 seconds.
+     */
+    fun msUntilNextAmbientTick(intervalRemainingMs: Long, stepMs: Long = 10_000L): Long {
+        if (intervalRemainingMs <= 0L) return stepMs
+        val remainder = intervalRemainingMs % stepMs
+        val rawDelay = if (remainder == 0L) stepMs else remainder
+        return (rawDelay + 25L).coerceAtMost(stepMs)
+    }
 }
