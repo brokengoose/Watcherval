@@ -2,6 +2,8 @@
 
 A minimal, glanceable dual-ring interval training timer built natively for **Wear OS** using Kotlin and Jetpack Compose for Wear OS Material 3.
 
+**[Visit the Watcherval Promo Page & Interactive Demo →](https://brokengoose.github.io/Watcherval/)**
+
 <p align="center">
   <img src="docs/screenshots/setup.png" alt="Setup screen" width="175" />
   <img src="docs/screenshots/sets_picker.png" alt="Sets picker with total duration" width="175" />
