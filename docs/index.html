@@ -75,22 +75,23 @@
             entire workout—without breaking stride.
           </p>
           <div class="hero-actions">
-            <a href="#install" class="btn btn-primary">
-              <span>Install on Wear OS</span>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 5v14M5 12l7 7 7-7"/>
-              </svg>
-            </a>
             <a
-              href="https://github.com/brokengoose/Watcherval"
-              class="btn btn-secondary"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="https://github.com/brokengoose/Watcherval/releases/download/v1.0.0-beta.1/Watcherval-v1.0.0-beta.1-debug.apk"
+              class="btn btn-primary"
             >
-              <span>View Source on GitHub</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download Beta APK</span>
+            </a>
+            <a href="#install" class="btn btn-secondary">
+              <span>Install Guide</span>
             </a>
           </div>
           <div class="hero-meta">
+            <span><strong>v1.0.0-beta.1</strong> pre-release</span>
             <span><strong>Wear OS 3.0+</strong> standalone</span>
             <span><strong>Always-On</strong> 10s AOD refresh</span>
             <span><strong>Zero bloat</strong> • MIT license</span>
@@ -372,19 +373,37 @@
       <div class="container">
         <div class="section-header">
           <div class="section-kicker">Get Watcherval</div>
-          <h2>Build and install on your watch in minutes.</h2>
+          <h2>Download the beta APK and install in minutes.</h2>
           <p class="section-desc">
-            Clone the repository, compile the debug APK with Gradle, and sideload directly over
-            Wireless ADB.
+            Grab the prebuilt beta APK directly from GitHub Releases—or compile from source—and
+            sideload onto your Wear OS watch over Wireless ADB.
           </p>
         </div>
 
         <div class="install-grid">
           <div class="install-card">
-            <span class="step-badge">Step 1 • Build</span>
-            <h3>Clone &amp; compile the APK</h3>
+            <span class="step-badge">Step 1 • Download or Build</span>
+            <h3>Get the v1.0.0-beta.1 APK</h3>
             <p>
-              Requires JDK 17+ / Gradle JDK and Android SDK platform <code>android-37.0</code>.
+              Download the prebuilt debug APK directly, or check the
+              <a
+                href="https://github.com/brokengoose/Watcherval/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                style="text-decoration: underline; text-underline-offset: 3px;"
+              >Releases page</a>:
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+              <a
+                href="https://github.com/brokengoose/Watcherval/releases/download/v1.0.0-beta.1/Watcherval-v1.0.0-beta.1-debug.apk"
+                class="btn btn-primary"
+              >
+                <span>Download Watcherval-v1.0.0-beta.1-debug.apk</span>
+              </a>
+            </div>
+            <p>
+              Prefer building from source? Requires JDK 17+ and Android SDK platform
+              <code>android-37.0</code>:
             </p>
             <div class="code-block">
               <button type="button" class="copy-btn" data-copy="cmd-build">Copy</button>
@@ -392,10 +411,6 @@
 cd Watcherval
 ./gradlew testDebugUnitTest assembleDebug</pre>
             </div>
-            <p>
-              Your APK will be generated at
-              <code>app/build/outputs/apk/debug/app-debug.apk</code>.
-            </p>
           </div>
 
           <div class="install-card">
@@ -416,7 +431,7 @@ cd Watcherval
               <button type="button" class="copy-btn" data-copy="cmd-adb">Copy</button>
               <pre id="cmd-adb">adb pair &lt;watch-ip&gt;:&lt;pairing-port&gt; &lt;pairing-code&gt;
 adb connect &lt;watch-ip&gt;:&lt;connection-port&gt;
-adb install -r app/build/outputs/apk/debug/app-debug.apk</pre>
+adb install -r Watcherval-v1.0.0-beta.1-debug.apk</pre>
             </div>
           </div>
         </div>
@@ -448,6 +463,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk</pre>
       </div>
       <div class="footer-links">
         <a href="https://github.com/brokengoose/Watcherval" target="_blank" rel="noopener noreferrer">Repository</a>
+        <a href="https://github.com/brokengoose/Watcherval/releases" target="_blank" rel="noopener noreferrer">Releases</a>
         <a href="https://github.com/brokengoose/Watcherval/issues" target="_blank" rel="noopener noreferrer">Issues</a>
         <a href="https://github.com/brokengoose/Watcherval/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
       </div>
