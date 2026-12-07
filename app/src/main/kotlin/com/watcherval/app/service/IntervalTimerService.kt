@@ -19,6 +19,7 @@ import androidx.wear.ongoing.Status
 import com.watcherval.app.MainActivity
 import com.watcherval.app.R
 import com.watcherval.app.alert.WorkoutAlertPlayer
+import com.watcherval.app.model.EvaluatedTimerState
 import com.watcherval.app.model.IntervalPhase
 import com.watcherval.app.model.IntervalTimerEngine
 import com.watcherval.app.model.TimerSnapshot
@@ -42,8 +43,6 @@ class IntervalTimerService : Service() {
     private lateinit var alertPlayer: WorkoutAlertPlayer
     private var wakeLock: PowerManager.WakeLock? = null
     private var watcherJob: Job? = null
-    private var ongoingActivity: OngoingActivity? = null
-    private var lastNotificationIntervalEndMs: Long? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -114,7 +113,8 @@ class IntervalTimerService : Service() {
         TimerStateHolder.update(paused)
         watcherJob?.cancel()
         releaseWakeLock()
-        updateOngoingPausedStatus()
+        val evaluated = IntervalTimerEngine.evaluate(paused.config, elapsed)
+        updatePausedNotification(evaluated, paused.config.totalSets)
     }
 
     private fun resumeWorkout() {
@@ -136,8 +136,6 @@ class IntervalTimerService : Service() {
     private fun stopWorkout() {
         watcherJob?.cancel()
         releaseWakeLock()
-        ongoingActivity = null
-        lastNotificationIntervalEndMs = null
         val current = TimerStateHolder.state.value
         TimerStateHolder.update(
             TimerSnapshot(
@@ -177,18 +175,23 @@ class IntervalTimerService : Service() {
                         onWorkoutCompleted(snapshot)
                         break
                     } else {
+                        var stillRunning = false
                         TimerStateHolder.update { current ->
                             if (current.status == TimerStatus.RUNNING) {
+                                stillRunning = true
                                 current.copy(
                                     transitionCount = evaluated.transitionCount,
                                     lastTransitionElapsedRealtimeMs = now,
                                 )
                             } else {
+                                stillRunning = false
                                 current
                             }
                         }
-                        alertPlayer.playIntervalAlert()
-                        updateOngoingRunningStatus(evaluated, now)
+                        if (stillRunning) {
+                            alertPlayer.playIntervalAlert()
+                            updateRunningNotification(evaluated, snapshot.config.totalSets, now)
+                        }
                     }
                 }
 
@@ -215,8 +218,6 @@ class IntervalTimerService : Service() {
                 lastTransitionElapsedRealtimeMs = SystemClock.elapsedRealtime(),
             )
         )
-        ongoingActivity = null
-        lastNotificationIntervalEndMs = null
         alertPlayer.playWorkoutCompleteAlertAndWait()
         releaseWakeLock()
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -229,31 +230,10 @@ class IntervalTimerService : Service() {
             snapshot.currentElapsedMs(nowElapsedRealtimeMs),
         )
         val intervalEndRealtime = nowElapsedRealtimeMs + evaluated.intervalRemainingMs
-        lastNotificationIntervalEndMs = intervalEndRealtime
-
-        val pendingIntent = createMainActivityPendingIntent()
-        val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getString(R.string.app_name))
-            .setContentText(formatStatusText(evaluated.currentPhase, evaluated.currentSetIndex, snapshot.config.totalSets))
-            .setSmallIcon(R.drawable.ic_timer_ongoing)
-            .setCategory(NotificationCompat.CATEGORY_WORKOUT)
-            .setContentIntent(pendingIntent)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setOngoing(true)
-            .setSilent(true)
-            .setOnlyAlertOnce(true)
-
-        val status = buildRunningOngoingStatus(evaluated.currentPhase, intervalEndRealtime)
-        val ongoing = OngoingActivity.Builder(applicationContext, NOTIFICATION_ID, notificationBuilder)
-            .setStaticIcon(R.drawable.ic_timer_ongoing)
-            .setTouchIntent(pendingIntent)
-            .setStatus(status)
-            .build()
-
-        ongoing.apply(applicationContext)
-        ongoingActivity = ongoing
-
-        val notification: Notification = notificationBuilder.build()
+        val notification = buildForegroundNotification(
+            contentText = formatStatusText(evaluated.currentPhase, evaluated.currentSetIndex, snapshot.config.totalSets),
+            ongoingStatus = buildRunningOngoingStatus(evaluated.currentPhase, intervalEndRealtime),
+        )
         ServiceCompat.startForeground(
             this,
             NOTIFICATION_ID,
@@ -262,22 +242,60 @@ class IntervalTimerService : Service() {
         )
     }
 
-    private fun updateOngoingRunningStatus(
-        evaluated: com.watcherval.app.model.EvaluatedTimerState,
+    private fun updateRunningNotification(
+        evaluated: EvaluatedTimerState,
+        totalSets: Int,
         nowElapsedRealtimeMs: Long,
     ) {
         val intervalEndRealtime = nowElapsedRealtimeMs + evaluated.intervalRemainingMs
-        lastNotificationIntervalEndMs = intervalEndRealtime
-        val status = buildRunningOngoingStatus(evaluated.currentPhase, intervalEndRealtime)
-        ongoingActivity?.update(applicationContext, status)
+        val notification = buildForegroundNotification(
+            contentText = formatStatusText(evaluated.currentPhase, evaluated.currentSetIndex, totalSets),
+            ongoingStatus = buildRunningOngoingStatus(evaluated.currentPhase, intervalEndRealtime),
+        )
+        getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification)
     }
 
-    private fun updateOngoingPausedStatus() {
+    private fun updatePausedNotification(
+        evaluated: EvaluatedTimerState,
+        totalSets: Int,
+    ) {
+        val pausedLabel = getString(R.string.status_paused)
         val pausedStatus = Status.Builder()
             .addTemplate("#state#")
-            .addPart("state", Status.TextPart(getString(R.string.status_paused)))
+            .addPart("state", Status.TextPart(pausedLabel))
             .build()
-        ongoingActivity?.update(applicationContext, pausedStatus)
+        val statusText = formatStatusText(evaluated.currentPhase, evaluated.currentSetIndex, totalSets)
+        val notification = buildForegroundNotification(
+            contentText = "$pausedLabel • $statusText",
+            ongoingStatus = pausedStatus,
+        )
+        getSystemService(NotificationManager::class.java)?.notify(NOTIFICATION_ID, notification)
+    }
+
+    private fun buildForegroundNotification(
+        contentText: String,
+        ongoingStatus: Status,
+    ): Notification {
+        val pendingIntent = createMainActivityPendingIntent()
+        val notificationBuilder = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle(getString(R.string.app_name))
+            .setContentText(contentText)
+            .setSmallIcon(R.drawable.ic_timer_ongoing)
+            .setCategory(NotificationCompat.CATEGORY_WORKOUT)
+            .setContentIntent(pendingIntent)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setSilent(true)
+            .setOnlyAlertOnce(true)
+
+        val ongoing = OngoingActivity.Builder(applicationContext, NOTIFICATION_ID, notificationBuilder)
+            .setStaticIcon(R.drawable.ic_timer_ongoing)
+            .setTouchIntent(pendingIntent)
+            .setStatus(ongoingStatus)
+            .build()
+
+        ongoing.apply(applicationContext)
+        return notificationBuilder.build()
     }
 
     private fun buildRunningOngoingStatus(phase: IntervalPhase, intervalEndElapsedRealtimeMs: Long): Status {

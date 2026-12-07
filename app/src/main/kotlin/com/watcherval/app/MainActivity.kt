@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -71,7 +72,7 @@ private fun WatchervalApp(repository: WorkoutPreferencesRepository) {
     val savedConfig by repository.savedConfig.collectAsStateWithLifecycle(initialValue = WorkoutConfig())
     val timerSnapshot by TimerStateHolder.state.collectAsStateWithLifecycle()
 
-    var setupRoute by remember { mutableStateOf(SetupRoute.MAIN) }
+    var setupRoute by rememberSaveable { mutableStateOf(SetupRoute.MAIN) }
     var pendingStartConfig by remember { mutableStateOf<WorkoutConfig?>(null) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
