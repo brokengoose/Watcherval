@@ -185,13 +185,6 @@ p code {
   font-weight: 800;
 }
 
-.hero h1 .accent {
-  background: linear-gradient(115deg, var(--set1) 0%, #ffb74d 38%, var(--set2) 72%, var(--outer) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
 .hero-lead {
   margin: 0 0 32px;
   font-size: 1.12rem;
